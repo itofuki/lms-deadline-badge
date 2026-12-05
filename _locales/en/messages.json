@@ -133,7 +133,7 @@
     "message": "You're not signed in to the LMS"
   },
   "loginBody": {
-    "message": "Sign in to the LMS in this browser to see your due dates."
+    "message": "LMS sign-ins expire after a while. Open the LMS and sign in to update automatically. Until then, the badge and reminders use the last loaded list."
   },
   "openLogin": {
     "message": "Open the LMS to sign in"
@@ -230,5 +230,19 @@
         "content": "$1"
       }
     }
+  },
+  "badgeTitleCountStale": {
+    "message": "Deadline Badge: $COUNT$ due within $HOURS$ hours (from the last list; sign in to the LMS to update)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "hours": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyStale": {
+    "message": "from the last loaded list"
   }
 }

@@ -133,7 +133,7 @@
     "message": "LMSにログインしていません"
   },
   "loginBody": {
-    "message": "ブラウザでLMSにログインすると、締め切りを表示します。"
+    "message": "LMSのログインは一定時間で切れます。LMSを開いてログインすると、自動で読み直します。それまでは前回の一覧で、バッジと通知を続けます。"
   },
   "openLogin": {
     "message": "LMSを開いてログイン"
@@ -230,5 +230,19 @@
         "content": "$1"
       }
     }
+  },
+  "badgeTitleCountStale": {
+    "message": "締め切りバッジ: $HOURS$時間以内の締め切りが$COUNT$件（前回読んだ一覧。LMSにログインすると更新）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "hours": {
+        "content": "$2"
+      }
+    }
+  },
+  "notifyStale": {
+    "message": "前回読んだ一覧より"
   }
 }

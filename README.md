@@ -11,7 +11,7 @@ A Chrome extension that shows assignment due dates from your school's LMS (Moodl
 
 ## できること
 
-- **バッジ**: 24時間以内（設定で3日以内にも）に締め切りが来る課題の数を、ツールバーのアイコンに赤い数字で出す。LMS にログインしていないときは灰色の「!」
+- **バッジ**: 24時間以内（設定で3日以内にも）に締め切りが来る課題の数を、ツールバーのアイコンに赤い数字で出す。LMS のログインが切れても、前回読んだ一覧で数え続ける（通知も続け、「前回読んだ一覧より」と添える）。LMS を開いてログインし直すと、自動で読み直す
 - **一覧**: アイコンを押すと、締め切りの近い順に「期限切れ・今日・明日・7日以内・それ以降」に分けて表示。科目名・締め切りの日時・残り時間（期限切れは何日前か）を出し、押すとその課題のページを開く
 - **通知**: 締め切りの24時間前と1時間前に Chrome の通知で知らせる（設定でそれぞれオフにできる）。押すとその課題のページを開く
 - 提出した課題は、LMS のタイムラインと同じく一覧から消え、通知もしない
@@ -19,7 +19,7 @@ A Chrome extension that shows assignment due dates from your school's LMS (Moodl
 
 ## 仕組み
 
-- LMS のダッシュボードの「タイムライン」と同じ Moodle の機能（`core_calendar_get_action_events_by_timesort`）を、ブラウザで LMS にログインしている状態のまま呼び出します
+- LMS のダッシュボードの「タイムライン」と同じ Moodle の機能（`core_calendar_get_action_events_by_timesort`）を、ブラウザで LMS にログインしている状態のまま呼び出します。裏での読み込みでは LMS のログインの時間を延ばしません（`nosessionupdate`）。学校の決めた時間どおりにログインが切れます
 - 先に LMS のページ（`/my/`）を読み、Moodle の操作に要る `sesskey` を取り出してから呼びます
 - 課題以外（アンケートなど）でも、タイムラインに出るものは表示します
 
@@ -76,7 +76,7 @@ lms_deadline_extension/
 
 **LMS Deadline Badge** shows assignment due dates from your school's Moodle-based LMS.
 
-- **Badge**: the number of items due within 24 hours (or 3 days) on the toolbar icon. A grey "!" means you're not signed in to the LMS.
+- **Badge**: the number of items due within 24 hours (or 3 days) on the toolbar icon. If your LMS sign-in expires, the badge and reminders keep using the last loaded list, and the list updates as soon as you sign in again.
 - **List**: grouped into Overdue / Today / Tomorrow / Next 7 days / Later, with course name, due time and time left. Click an item to open it in the LMS.
 - **Reminders**: notifications 24 hours and 1 hour before the due time (each can be turned off). Submitted items disappear and aren't reminded.
 - **How it works**: it calls the same Moodle function your dashboard timeline uses, with your existing browser sign-in. No password or token is handled.

@@ -63,7 +63,20 @@ function safeUrl(url, lmsUrl, timesort) {
 
 class LoginRequired extends Error {}
 
-/** ログインしているページから sesskey（Moodle の操作に要る合言葉）を取り出す */
+// sesskey（Moodle の操作に要る合言葉）は、ログインしている間は同じ。
+// 毎回ページを読むと LMS のログインの時間が延びてしまうので、覚えておいて使い回す
+// （chrome.storage.session: Chrome を閉じると消える）
+async function cachedSesskey(lmsUrl) {
+  const { sesskey } = await chrome.storage.session.get("sesskey");
+  return sesskey && sesskey.lmsUrl === lmsUrl ? sesskey.value : "";
+}
+
+async function rememberSesskey(lmsUrl, value) {
+  if (value) await chrome.storage.session.set({ sesskey: { lmsUrl, value } });
+  else await chrome.storage.session.remove("sesskey");
+}
+
+/** ログインしているページから sesskey を取り出す */
 async function getSesskey(lmsUrl) {
   const resp = await fetch(`${lmsUrl}/my/`, { credentials: "include", cache: "no-store" });
   if (/\/login\//.test(new URL(resp.url).pathname)) throw new LoginRequired();
@@ -79,7 +92,9 @@ async function getSesskey(lmsUrl) {
 }
 
 async function callMoodle(lmsUrl, sesskey, methodname, args) {
-  const resp = await fetch(`${lmsUrl}/lib/ajax/service.php?sesskey=${encodeURIComponent(sesskey)}&info=${methodname}`, {
+  // nosessionupdate: 裏で読むだけなので、LMS のログインの時間を延ばさない（学校の設定どおりに切れる）。
+  // Moodle 自身も、画面の自動更新ではこの指定を使っている
+  const resp = await fetch(`${lmsUrl}/lib/ajax/service.php?sesskey=${encodeURIComponent(sesskey)}&info=${methodname}&nosessionupdate=true`, {
     method: "POST",
     credentials: "include",
     cache: "no-store",
@@ -98,15 +113,30 @@ async function callMoodle(lmsUrl, sesskey, methodname, args) {
   return res.data;
 }
 
+/** 覚えている sesskey で読む。使えなければ（ログインし直した・切れた）ページから取り直して、もう一度だけ試す */
+async function callWithSesskey(lmsUrl, methodname, args) {
+  let sesskey = await cachedSesskey(lmsUrl);
+  if (sesskey) {
+    try {
+      return await callMoodle(lmsUrl, sesskey, methodname, args);
+    } catch (err) {
+      if (!(err instanceof LoginRequired)) throw err;
+    }
+  }
+  await rememberSesskey(lmsUrl, "");
+  sesskey = await getSesskey(lmsUrl);
+  await rememberSesskey(lmsUrl, sesskey);
+  return callMoodle(lmsUrl, sesskey, methodname, args);
+}
+
 async function fetchEvents(lmsUrl) {
-  const sesskey = await getSesskey(lmsUrl);
   const from = Math.floor(Date.now() / 1000) - LOOKBACK_DAYS * 86400;
   const raw = [];
   let after = 0;
   for (let page = 0; page < MAX_PAGES; page++) {
     const args = { timesortfrom: from, limitnum: PAGE_SIZE };
     if (after) args.aftereventid = after;
-    const data = await callMoodle(lmsUrl, sesskey, FN_EVENTS, args);
+    const data = await callWithSesskey(lmsUrl, FN_EVENTS, args);
     const events = data?.events || [];
     raw.push(...events);
     if (events.length < PAGE_SIZE || !data.lastid) break;
@@ -131,21 +161,23 @@ async function fetchEvents(lmsUrl) {
 async function updateBadge(settings, cache) {
   let text = "";
   let color = "#d93025";
-  if (cache.status === "ok") {
-    const now = Date.now();
-    const limit = now + settings.badgeHours * 3600 * 1000;
-    const n = cache.events.filter(e => e.due > now && e.due <= limit).length;
-    text = n > 0 ? (n > 99 ? "99+" : String(n)) : "";
-  } else if (cache.status === "login" || cache.status === "error" || cache.status === "nopermission") {
+  // ログインが切れていても、前に読んだ一覧で数える（LMS のログインは数時間で切れるのがふつうなので）
+  const now = Date.now();
+  const limit = now + settings.badgeHours * 3600 * 1000;
+  const n = (cache.events || []).filter(e => e.due > now && e.due <= limit).length;
+  if (cache.status === "nopermission" || (cache.status === "error" && n === 0)) {
     text = "!";
     color = "#80868b";
+  } else if (n > 0) {
+    text = n > 99 ? "99+" : String(n);
   }
   await chrome.action.setBadgeText({ text });
   await chrome.action.setBadgeBackgroundColor({ color });
   if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: "#ffffff" });
-  const title = cache.status === "login" ? t("badgeTitleLogin")
-    : cache.status === "ok" && text ? t("badgeTitleCount", [text, String(settings.badgeHours)])
-    : t("extName");
+  const stale = cache.status !== "ok";
+  const title = n > 0
+    ? t(stale ? "badgeTitleCountStale" : "badgeTitleCount", [String(n), String(settings.badgeHours)])
+    : cache.status === "login" ? t("badgeTitleLogin") : t("extName");
   await chrome.action.setTitle({ title });
 }
 
@@ -153,6 +185,8 @@ async function updateBadge(settings, cache) {
 // 締め切りの 24 時間前・1 時間前に、その時刻のアラームで読み直してから知らせる
 // （読み直したときに一覧から消えていれば＝提出済みなら、知らせない）。
 // Chrome を閉じていて時刻を過ぎていたときは、次に読んだときに一度だけ知らせる。
+// ログインが切れていて読み直せないときは、前に読んだ一覧で知らせる
+// （提出済みかは確かめられないが、締め切りを見落とすよりよい。通知にそのことを添える）。
 
 function remainingText(ms) {
   const min = Math.max(1, Math.round(ms / 60000));
@@ -162,8 +196,11 @@ function remainingText(ms) {
   return t("leftDays", [String(Math.floor(h / 24))]);
 }
 
-/** silent のとき（設定した直後の 1 回目）は、時刻を過ぎたものを知らせずに「知らせた」ことにする */
-async function scheduleAndNotify(settings, events, silent) {
+/**
+ * silent のとき（設定した直後の 1 回目）は、時刻を過ぎたものを知らせずに「知らせた」ことにする。
+ * stale のときは、前に読んだ一覧で知らせていることを通知に添える
+ */
+async function scheduleAndNotify(settings, events, silent, stale) {
   const now = Date.now();
   const { notified = {} } = await chrome.storage.local.get("notified");
   const kinds = NOTIFY_KINDS.filter(k => settings[k.setting]);
@@ -181,14 +218,14 @@ async function scheduleAndNotify(settings, events, silent) {
     if (e.due <= now) continue;
     const passed = kinds.filter(k => e.due - k.hours * 3600 * 1000 <= now);
     const pending = passed.filter(k => !notified[`${e.id}|${k.hours}`]);
-    if (pending.length > 0 && !silent) {
+    if (pending.length > 0) {
       // 時刻を過ぎたものが複数あっても、知らせるのは 1 回だけ
-      await chrome.notifications.create(`ev|${e.id}`, {
+      if (!silent) await chrome.notifications.create(`ev|${e.id}`, {
         type: "basic",
         iconUrl: "icons/icon128.png",
         title: t("notifyTitle", [remainingText(e.due - now)]),
         message: e.name,
-        contextMessage: e.course,
+        contextMessage: stale ? `${e.course} · ${t("notifyStale")}` : e.course,
         priority: 1
       });
       for (const k of passed) notified[`${e.id}|${k.hours}`] = true;
@@ -243,8 +280,12 @@ async function doRefresh() {
   }
   await chrome.storage.local.set({ cache });
   await updateBadge(settings, cache);
-  // 初めて読めたとき（設定した直後や、ログインしてから最初）は、一覧が画面に出ているので通知はしない
-  if (cache.status === "ok") await scheduleAndNotify(settings, cache.events, !old.fetchedAt);
+  if (cache.status === "ok") {
+    // 初めて読めたとき（設定した直後）は、一覧が画面に出ているので通知はしない
+    await scheduleAndNotify(settings, cache.events, !old.fetchedAt, false);
+  } else if ((cache.status === "login" || cache.status === "error") && cache.fetchedAt) {
+    await scheduleAndNotify(settings, cache.events || [], false, true);
+  }
   return { settings, cache };
 }
 
@@ -259,6 +300,21 @@ function ensureRefreshAlarm() {
 
 chrome.runtime.onInstalled.addListener(() => { ensureRefreshAlarm(); refresh(); });
 chrome.runtime.onStartup.addListener(() => { ensureRefreshAlarm(); refresh(); });
+
+// LMS のページを開いたら（ログインし直したときなど）、すぐ読み直す。
+// 登録した LMS のサイトの権限があるので、そのタブの URL だけは見える（tabs の権限は要らない）
+let lastVisitRefresh = 0;
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete" || !tab.url) return;
+  const settings = await getSettings();
+  if (!settings.lmsUrl || !tab.url.startsWith(settings.lmsUrl + "/")) return;
+  if (/\/login\//.test(new URL(tab.url).pathname)) return; // ログインの画面では読まない
+  const cache = await getCache();
+  // 読めているなら、2 分以内には読み直さない
+  if (cache.status === "ok" && Date.now() - Math.max(cache.fetchedAt || 0, lastVisitRefresh) < 2 * 60 * 1000) return;
+  lastVisitRefresh = Date.now();
+  refresh();
+});
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === "refresh" || alarm.name.startsWith("n|")) {
