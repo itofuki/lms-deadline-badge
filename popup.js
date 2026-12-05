@@ -8,6 +8,7 @@ const ICON_PATHS = {
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   target: '<circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/>'
@@ -52,10 +53,12 @@ function showView(view) {
 let toastTimer = null;
 function toast(message) {
   const box = $("toast");
-  box.textContent = message;
+  const text = document.createElement("span");
+  text.textContent = message;
+  box.replaceChildren(icon("checkCircle"), text);
   box.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { box.hidden = true; }, 1800);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 2200);
 }
 
 async function send(message) {
