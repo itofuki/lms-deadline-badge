@@ -1,0 +1,234 @@
+{
+  "extName": {
+    "message": "LMS Deadline Badge - Assignment Due Dates"
+  },
+  "brandName": {
+    "message": "Deadline Badge"
+  },
+  "extDescription": {
+    "message": "Shows assignment due dates from your school's LMS (Moodle) as a toolbar badge and a list, and reminds you before they're due."
+  },
+  "errUrlRequired": {
+    "message": "Enter your LMS URL."
+  },
+  "errUrlInvalid": {
+    "message": "This URL isn't valid."
+  },
+  "errHttpsOnly": {
+    "message": "Only https URLs can be used."
+  },
+  "errHttp": {
+    "message": "Couldn't load from the LMS (error $CODE$).",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNotMoodle": {
+    "message": "Couldn't read due dates from this LMS. Check that it's a Moodle site."
+  },
+  "badgeTitleLogin": {
+    "message": "Deadline Badge: not signed in to the LMS"
+  },
+  "badgeTitleCount": {
+    "message": "Deadline Badge: $COUNT$ due within $HOURS$ hours",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "hours": {
+        "content": "$2"
+      }
+    }
+  },
+  "leftMinutes": {
+    "message": "$N$ min left",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "leftHours": {
+    "message": "$N$ h left",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "leftDays": {
+    "message": "$N$ days left",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifyTitle": {
+    "message": "Due soon · $LEFT$",
+    "placeholders": {
+      "left": {
+        "content": "$1"
+      }
+    }
+  },
+  "setupTitle": {
+    "message": "Set up your LMS"
+  },
+  "setupBody": {
+    "message": "Enter your school's LMS (Moodle) URL. While you're signed in to the LMS in this browser, the due dates from your dashboard timeline are shown here."
+  },
+  "labelLmsUrl": {
+    "message": "LMS URL"
+  },
+  "useCurrentTab": {
+    "message": "Use the current page"
+  },
+  "noCurrentTab": {
+    "message": "Couldn't get the current page's URL. Open your LMS (https) and try again."
+  },
+  "setupSave": {
+    "message": "Save and start"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "permissionDenied": {
+    "message": "Access to the LMS wasn't allowed, so setup was cancelled."
+  },
+  "setupNote": {
+    "message": "The extension only talks to this LMS. It never handles your password."
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "updatedAt": {
+    "message": "Updated $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "updating": {
+    "message": "Updating…"
+  },
+  "staleNote": {
+    "message": "Showing the list loaded at $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "loginTitle": {
+    "message": "You're not signed in to the LMS"
+  },
+  "loginBody": {
+    "message": "Sign in to the LMS in this browser to see your due dates."
+  },
+  "openLogin": {
+    "message": "Open the LMS to sign in"
+  },
+  "errorTitle": {
+    "message": "Couldn't load due dates"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "noPermTitle": {
+    "message": "Access to the LMS isn't allowed"
+  },
+  "grantAccess": {
+    "message": "Allow access"
+  },
+  "emptyTitle": {
+    "message": "Nothing due soon"
+  },
+  "emptyBody": {
+    "message": "Assignments you submit are removed from the list automatically."
+  },
+  "groupOverdue": {
+    "message": "Overdue"
+  },
+  "groupToday": {
+    "message": "Today"
+  },
+  "groupTomorrow": {
+    "message": "Tomorrow"
+  },
+  "groupWeek": {
+    "message": "Next 7 days"
+  },
+  "groupLater": {
+    "message": "Later"
+  },
+  "openLms": {
+    "message": "Open LMS"
+  },
+  "labelSite": {
+    "message": "LMS"
+  },
+  "changeSite": {
+    "message": "Change"
+  },
+  "labelBadge": {
+    "message": "Count on the badge"
+  },
+  "badge24": {
+    "message": "Within 24 hours"
+  },
+  "badge72": {
+    "message": "Within 3 days"
+  },
+  "labelNotify": {
+    "message": "Reminders before the due time"
+  },
+  "notify24h": {
+    "message": "24 hours before"
+  },
+  "notify1h": {
+    "message": "1 hour before"
+  },
+  "notifyNote": {
+    "message": "Reminders appear while Chrome is open. Submitted assignments aren't reminded."
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "openItem": {
+    "message": "Click to open in the LMS"
+  },
+  "agoMinutes": {
+    "message": "$N$ min ago",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "agoHours": {
+    "message": "$N$ h ago",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "agoDays": {
+    "message": "$N$ days ago",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  }
+}

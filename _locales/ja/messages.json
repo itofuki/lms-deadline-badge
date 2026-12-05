@@ -1,0 +1,234 @@
+{
+  "extName": {
+    "message": "締め切りバッジ for LMS - 課題の締め切りを表示"
+  },
+  "brandName": {
+    "message": "締め切りバッジ"
+  },
+  "extDescription": {
+    "message": "大学のLMS（Moodle）の課題の締め切りを、ツールバーのバッジと一覧で表示し、締め切り前に通知します。"
+  },
+  "errUrlRequired": {
+    "message": "LMSのURLを入力してください。"
+  },
+  "errUrlInvalid": {
+    "message": "URLの形式が正しくありません。"
+  },
+  "errHttpsOnly": {
+    "message": "httpsのURLだけ登録できます。"
+  },
+  "errHttp": {
+    "message": "LMSから読み込めませんでした（エラー $CODE$）。",
+    "placeholders": {
+      "code": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNotMoodle": {
+    "message": "このURLのLMSから締め切りを読み取れませんでした。MoodleのLMSのURLか確かめてください。"
+  },
+  "badgeTitleLogin": {
+    "message": "締め切りバッジ: LMSにログインしていません"
+  },
+  "badgeTitleCount": {
+    "message": "締め切りバッジ: $HOURS$時間以内の締め切りが$COUNT$件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "hours": {
+        "content": "$2"
+      }
+    }
+  },
+  "leftMinutes": {
+    "message": "あと$N$分",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "leftHours": {
+    "message": "あと$N$時間",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "leftDays": {
+    "message": "あと$N$日",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifyTitle": {
+    "message": "締め切りまで$LEFT$",
+    "placeholders": {
+      "left": {
+        "content": "$1"
+      }
+    }
+  },
+  "setupTitle": {
+    "message": "LMSを登録する"
+  },
+  "setupBody": {
+    "message": "大学のLMS（Moodle）のURLを入れてください。ブラウザでLMSにログインしていれば、ダッシュボードのタイムラインと同じ締め切りを表示します。"
+  },
+  "labelLmsUrl": {
+    "message": "LMSのURL"
+  },
+  "useCurrentTab": {
+    "message": "今開いているページを使う"
+  },
+  "noCurrentTab": {
+    "message": "今開いているページのURLを取得できませんでした（httpsのLMSのページで押してください）。"
+  },
+  "setupSave": {
+    "message": "保存して始める"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "permissionDenied": {
+    "message": "LMSへのアクセスが許可されなかったため、始められませんでした。"
+  },
+  "setupNote": {
+    "message": "通信するのはこのLMSだけです。パスワードは扱いません。"
+  },
+  "refresh": {
+    "message": "更新"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "updatedAt": {
+    "message": "$TIME$に更新",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "updating": {
+    "message": "更新しています…"
+  },
+  "staleNote": {
+    "message": "$TIME$に読み込んだ一覧です。",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "loginTitle": {
+    "message": "LMSにログインしていません"
+  },
+  "loginBody": {
+    "message": "ブラウザでLMSにログインすると、締め切りを表示します。"
+  },
+  "openLogin": {
+    "message": "LMSを開いてログイン"
+  },
+  "errorTitle": {
+    "message": "締め切りを読み込めませんでした"
+  },
+  "retry": {
+    "message": "もう一度読み込む"
+  },
+  "noPermTitle": {
+    "message": "LMSへのアクセスが許可されていません"
+  },
+  "grantAccess": {
+    "message": "アクセスを許可する"
+  },
+  "emptyTitle": {
+    "message": "締め切りの近い課題はありません"
+  },
+  "emptyBody": {
+    "message": "提出した課題は、一覧から自動で消えます。"
+  },
+  "groupOverdue": {
+    "message": "期限切れ"
+  },
+  "groupToday": {
+    "message": "今日"
+  },
+  "groupTomorrow": {
+    "message": "明日"
+  },
+  "groupWeek": {
+    "message": "7日以内"
+  },
+  "groupLater": {
+    "message": "それ以降"
+  },
+  "openLms": {
+    "message": "LMSを開く"
+  },
+  "labelSite": {
+    "message": "LMS"
+  },
+  "changeSite": {
+    "message": "変更"
+  },
+  "labelBadge": {
+    "message": "バッジに数える範囲"
+  },
+  "badge24": {
+    "message": "24時間以内"
+  },
+  "badge72": {
+    "message": "3日以内"
+  },
+  "labelNotify": {
+    "message": "締め切り前の通知"
+  },
+  "notify24h": {
+    "message": "24時間前"
+  },
+  "notify1h": {
+    "message": "1時間前"
+  },
+  "notifyNote": {
+    "message": "Chromeが開いているときに通知します。提出済みの課題は通知しません。"
+  },
+  "saved": {
+    "message": "保存しました"
+  },
+  "openItem": {
+    "message": "クリックしてLMSで開く"
+  },
+  "agoMinutes": {
+    "message": "$N$分前",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "agoHours": {
+    "message": "$N$時間前",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "agoDays": {
+    "message": "$N$日前",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  }
+}
