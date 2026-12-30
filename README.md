@@ -34,6 +34,7 @@ lms_deadline_extension/
 ├─ popup.html / popup.js — 一覧・LMS の登録・設定の画面
 ├─ icons/             — 拡張機能のアイコン
 ├─ docs/              — プライバシーポリシー（GitHub Pages で公開。拡張機能のパッケージには入れない）
+├─ test/              — テスト（`node --test test/*.test.js`。拡張機能のパッケージには入れない）
 └─ README.md
 ```
 
